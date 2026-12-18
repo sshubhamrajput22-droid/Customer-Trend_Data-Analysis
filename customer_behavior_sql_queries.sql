@@ -12,11 +12,13 @@ where discount_applied = 'Yes' and purchase_amount >= (select AVG(purchase_amoun
 
 
 -- Q3. Which are the top 5 products with the highest average review rating?
-select item_purchased, round(avg(review_rating::numeric),2) as "Average Product Rating"
-from customer
-group by item_purchased
-order by avg(review_rating) desc
-limit 5
+SELECT
+    item_purchased,
+    ROUND(AVG(review_rating), 2) AS avg_rating
+FROM customer
+GROUP BY item_purchased
+ORDER BY avg_rating DESC
+LIMIT 5;
 
 --Q4. Compare the average Purchase Amounts between Standard and Express Shipping. 
 select shipping_type, 
@@ -33,7 +35,7 @@ SELECT subscription_status,
        ROUND(SUM(purchase_amount),2) AS total_revenue
 FROM customer
 GROUP BY subscription_status
-ORDER BY total_revenue,avg_spend DESC;
+ORDER BY total_revenue DESC, avg_spend DESC;
 
 --Q6. Which 5 products have the highest percentage of purchases with discounts applied?
 SELECT item_purchased,
@@ -49,7 +51,12 @@ LIMIT 5;
 with customer_type as (
 SELECT customer_id, previous_purchases,
 CASE 
-    WHEN previous_purchases = 1 THEN 'New'
+    CASE
+    WHEN previous_purchases <= 1 THEN 'New'
+    WHEN previous_purchases BETWEEN 2 AND 10 THEN 'Returning'
+    WHEN previous_purchases > 10 THEN 'Loyal'
+    ELSE 'Unknown'
+END AS customer_segment
     WHEN previous_purchases BETWEEN 2 AND 10 THEN 'Returning'
     ELSE 'Loyal'
     END AS customer_segment

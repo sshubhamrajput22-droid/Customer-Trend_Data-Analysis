@@ -54,6 +54,10 @@ The project addresses the following 10 questions:
 
 ![Customer Trends Dashboard](Dashboard.png)
 
+## Project Workflow
+
+![Project Overview](Overview.png)
+
 ## Conclusion
 
 This project demonstrates an end-to-end approach to analyzing customer shopping behavior, using Python, SQL, and Power BI to explore purchasing patterns and address business questions.

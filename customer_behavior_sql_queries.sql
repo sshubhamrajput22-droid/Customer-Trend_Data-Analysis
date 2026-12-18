@@ -8,7 +8,7 @@ group by gender
 --Q2. Which customers used a discount but still spent more than the average purchase amount? 
 select customer_id, purchase_amount 
 from customer 
-where discount_applied = 'Yes' and purchase_amount >= (select AVG(purchase_amount) from customer)
+where discount_applied = 'Yes' and purchase_amount > (select AVG(purchase_amount) from customer)
 
 
 -- Q3. Which are the top 5 products with the highest average review rating?
@@ -22,7 +22,7 @@ LIMIT 5;
 
 --Q4. Compare the average Purchase Amounts between Standard and Express Shipping. 
 select shipping_type, 
-ROUND(AVG(purchase_amount),2)
+ROUND(AVG(purchase_amount),2) AS avg_purchase_amount
 from customer
 where shipping_type in ('Standard','Express')
 group by shipping_type;
@@ -48,23 +48,22 @@ LIMIT 5;
 
 --Q7. Segment customers into New, Returning, and Loyal based on their total 
 -- number of previous purchases, and show the count of each segment. 
-with customer_type as (
-SELECT customer_id, previous_purchases,
-CASE 
-    CASE
-    WHEN previous_purchases <= 1 THEN 'New'
-    WHEN previous_purchases BETWEEN 2 AND 10 THEN 'Returning'
-    WHEN previous_purchases > 10 THEN 'Loyal'
-    ELSE 'Unknown'
-END AS customer_segment
-    WHEN previous_purchases BETWEEN 2 AND 10 THEN 'Returning'
-    ELSE 'Loyal'
-    END AS customer_segment
-FROM customer)
-
-select customer_segment,count(*) AS "Number of Customers" 
-from customer_type 
-group by customer_segment;
+WITH customer_type AS (
+    SELECT
+        customer_id,
+        CASE
+            WHEN previous_purchases <= 1 THEN 'New'
+            WHEN previous_purchases BETWEEN 2 AND 10 THEN 'Returning'
+            WHEN previous_purchases > 10 THEN 'Loyal'
+            ELSE 'Unknown'
+        END AS customer_segment
+    FROM customer
+)
+SELECT
+    customer_segment,
+    COUNT(*) AS number_of_customers
+FROM customer_type
+GROUP BY customer_segment;
 
 --Q8. What are the top 3 most purchased products within each category? 
 WITH item_counts AS (
@@ -80,11 +79,30 @@ FROM item_counts
 WHERE item_rank <=3;
  
 --Q9. Are customers who are repeat buyers (more than 5 previous purchases) also likely to subscribe?
-SELECT subscription_status,
-       COUNT(customer_id) AS repeat_buyers
+SELECT
+    CASE
+        WHEN previous_purchases > 5 THEN 'Repeat Buyers'
+        ELSE 'Other Buyers'
+    END AS buyer_type,
+
+    COUNT(*) AS total_customers,
+
+    SUM(CASE
+        WHEN subscription_status = 'Yes' THEN 1
+        ELSE 0
+    END) AS subscribers,
+
+    ROUND(
+        100.0 * AVG(
+            CASE
+                WHEN subscription_status = 'Yes' THEN 1.0
+                ELSE 0.0
+            END
+        ), 2
+    ) AS subscription_rate
+
 FROM customer
-WHERE previous_purchases > 5
-GROUP BY subscription_status;
+GROUP BY buyer_type;
 
 --Q10. What is the revenue contribution of each age group? 
 SELECT 

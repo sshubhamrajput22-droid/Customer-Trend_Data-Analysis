@@ -50,6 +50,10 @@ The project addresses the following 10 questions:
 - Power BI dashboard development
 - Translating data into business questions
 
+## Dashboard Preview
+
+![Customer Trends Dashboard](Dashboard.png)
+
 ## Conclusion
 
 This project demonstrates an end-to-end approach to analyzing customer shopping behavior, using Python, SQL, and Power BI to explore purchasing patterns and address business questions.

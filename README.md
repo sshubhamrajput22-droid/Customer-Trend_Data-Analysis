@@ -1,4 +1,3 @@
-# Customer-Trend_Data-Analysis
 # Customer Shopping Behavior Analysis
 
 ## Project Overview
